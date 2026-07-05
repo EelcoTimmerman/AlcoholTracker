@@ -93,25 +93,40 @@ class MainActivity : AppCompatActivity() {
             text = formatTotal()
         }
 
-        val historyButton = Button(this).apply {
-            text = "History"
+        val buttonRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, dp(24), 0, 0) }
+        }
+
+        fun makeTextButton(label: String, color: String, onClick: () -> Unit) = Button(this).apply {
+            text = label
             setTextColor(Color.WHITE)
             isAllCaps = false
             stateListAnimator = null
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(8).toFloat()
-                setColor(Color.parseColor("#555555"))
+                setColor(Color.parseColor(color))
             }
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, dp(24), 0, 0) }
+            ).apply { setMargins(dp(8), 0, dp(8), 0) }
             setPadding(dp(24), dp(12), dp(24), dp(12))
-            setOnClickListener {
-                startActivity(Intent(this@MainActivity, HistoryActivity::class.java))
-            }
+            setOnClickListener { onClick() }
         }
+
+        buttonRow.addView(makeTextButton("History", "#555555") {
+            startActivity(Intent(this@MainActivity, HistoryActivity::class.java))
+        })
+        buttonRow.addView(makeTextButton("Reset", "#B00020") {
+            prefs.edit().putFloat(todayKey, 0f).apply()
+            totalLabel.text = formatTotal()
+        })
 
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -119,7 +134,7 @@ class MainActivity : AppCompatActivity() {
             setBackgroundColor(Color.BLACK)
             addView(buildButtonRow { totalLabel.text = formatTotal() })
             addView(totalLabel)
-            addView(historyButton)
+            addView(buttonRow)
         }
     }
 

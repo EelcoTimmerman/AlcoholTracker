@@ -69,29 +69,47 @@ class DayActivity : AppCompatActivity() {
             addView(totalLabel)
         }
 
-        if (!isToday) {
-            val saveButton = Button(this).apply {
-                text = "Save"
-                setTextColor(Color.WHITE)
-                isAllCaps = false
-                stateListAnimator = null
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dp(8).toFloat()
-                    setColor(Color.parseColor("#4CAF50"))
-                }
-                layoutParams = LinearLayout.LayoutParams(dp(120), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                    setMargins(0, dp(20), 0, 0)
-                    gravity = Gravity.CENTER_HORIZONTAL
-                }
-                setPadding(0, dp(12), 0, dp(12))
-                setOnClickListener {
-                    prefs.edit().putFloat("total_$date", pendingTotal).apply()
-                    finish()
-                }
-            }
-            root.addView(saveButton)
+        val actionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, dp(20), 0, 0) }
         }
+
+        fun makeButton(label: String, color: String, onClick: () -> Unit) = Button(this).apply {
+            text = label
+            setTextColor(Color.WHITE)
+            isAllCaps = false
+            stateListAnimator = null
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(8).toFloat()
+                setColor(Color.parseColor(color))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(dp(8), 0, dp(8), 0) }
+            setPadding(dp(24), dp(12), dp(24), dp(12))
+            setOnClickListener { onClick() }
+        }
+
+        if (!isToday) {
+            actionRow.addView(makeButton("Save", "#4CAF50") {
+                prefs.edit().putFloat("total_$date", pendingTotal).apply()
+                finish()
+            })
+        }
+
+        actionRow.addView(makeButton("Reset", "#B00020") {
+            pendingTotal = 0f
+            refreshLabel()
+            if (isToday) prefs.edit().putFloat("total_$date", 0f).apply()
+        })
+
+        root.addView(actionRow)
 
         setContentView(root)
     }
