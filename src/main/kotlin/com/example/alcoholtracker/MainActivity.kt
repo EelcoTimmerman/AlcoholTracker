@@ -223,7 +223,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(24), dp(12), dp(24), dp(12))
             setOnClickListener {
                 prefs.edit()
-                    .putFloat(dayKey, 7f * 0.33f)
+                    .putFloat(dayKey, 8f * 0.33f)
                     .putLong(lastEditKey, System.currentTimeMillis())
                     .apply()
                 onBinge()

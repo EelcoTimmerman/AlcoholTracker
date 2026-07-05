@@ -93,8 +93,9 @@ class YearStatsActivity : AppCompatActivity() {
                 val day = monday.plusDays(offset.toLong())
                 if (day.isAfter(effectiveEnd)) break
                 totalDays++
-                val units = prefs.getFloat("total_$day", 0f) / 0.33f
-                if (units >= 7f) totalBingeDays++ else totalNonBingeUnits += units
+                val raw = prefs.getFloat("total_$day", 0f)
+                val units = raw / 0.33f
+                if (raw > 7f * 0.33f + 0.001f) totalBingeDays++ else totalNonBingeUnits += units
             }
             monday = monday.plusWeeks(1)
         }

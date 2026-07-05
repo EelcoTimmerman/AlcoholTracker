@@ -138,7 +138,7 @@ class DayActivity : AppCompatActivity() {
             ).apply { setMargins(dp(8), 0, dp(8), 0) }
             setPadding(dp(24), dp(12), dp(24), dp(12))
             setOnClickListener {
-                pendingTotal = 7f * 0.33f
+                pendingTotal = 8f * 0.33f
                 pendingLastEdit = System.currentTimeMillis()
                 refreshLabel()
                 if (isToday) prefs.edit()
