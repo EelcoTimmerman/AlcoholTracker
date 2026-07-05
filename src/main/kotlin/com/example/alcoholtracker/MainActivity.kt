@@ -142,6 +142,7 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             setBackgroundColor(Color.BLACK)
             addView(buildButtonRow { totalLabel.text = formatLabel() })
+            addView(buildBingeButton { totalLabel.text = formatLabel() })
             addView(totalLabel)
             addView(actionRow)
         }
@@ -187,6 +188,35 @@ class MainActivity : AppCompatActivity() {
         }
 
         return row
+    }
+
+    // ── Binge button ─────────────────────────────────────────────────────────
+
+    private fun buildBingeButton(onBinge: () -> Unit): TextView {
+        return TextView(this).apply {
+            text = "★ binge"
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(8).toFloat()
+                setColor(Color.parseColor("#9C27B0"))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, dp(16), 0, 0) }
+            setPadding(dp(24), dp(12), dp(24), dp(12))
+            setOnClickListener {
+                prefs.edit()
+                    .putFloat(dayKey, 7f * 0.33f)
+                    .putLong(lastEditKey, System.currentTimeMillis())
+                    .apply()
+                onBinge()
+            }
+        }
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

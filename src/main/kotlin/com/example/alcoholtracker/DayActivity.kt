@@ -120,6 +120,33 @@ class DayActivity : AppCompatActivity() {
             if (isToday) prefs.edit().putFloat("total_$date", 0f).remove("last_edit_$date").apply()
         })
 
+        actionRow.addView(TextView(this).apply {
+            text = "★ binge"
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(8).toFloat()
+                setColor(Color.parseColor("#9C27B0"))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(dp(8), 0, dp(8), 0) }
+            setPadding(dp(24), dp(12), dp(24), dp(12))
+            setOnClickListener {
+                pendingTotal = 7f * 0.33f
+                pendingLastEdit = System.currentTimeMillis()
+                refreshLabel()
+                if (isToday) prefs.edit()
+                    .putFloat("total_$date", pendingTotal)
+                    .putLong("last_edit_$date", pendingLastEdit)
+                    .apply()
+            }
+        })
+
         root.addView(actionRow)
         setContentView(root)
     }

@@ -51,6 +51,34 @@ class HistoryActivity : AppCompatActivity() {
             weekStart = weekStart.plusWeeks(1)
         }
 
+        val dayNames = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+        // Header row with day names
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), 0, dp(8), dp(8))
+        }
+        headerRow.addView(android.view.View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(80), 1)
+        })
+        val headerCircleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        dayNames.forEach { name ->
+            val tv = TextView(this).apply {
+                text = name
+                setTextColor(Color.parseColor("#AAAAAA"))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            headerCircleRow.addView(tv)
+        }
+        headerRow.addView(headerCircleRow)
+        container.addView(headerRow)
+
         weeks.reversed().forEach { monday ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -86,9 +114,9 @@ class HistoryActivity : AppCompatActivity() {
                         shape = GradientDrawable.OVAL
                         setColor(color)
                     }
-                    val size = dp(10)
-                    layoutParams = LinearLayout.LayoutParams(size, size).apply {
-                        setMargins(dp(3), 0, dp(3), 0)
+                    val size = dp(18)
+                    layoutParams = LinearLayout.LayoutParams(0, size, 1f).apply {
+                        setMargins(dp(4), 0, dp(4), 0)
                     }
                     setOnClickListener {
                         startActivity(Intent(this@HistoryActivity, DayActivity::class.java).apply {
