@@ -93,12 +93,33 @@ class MainActivity : AppCompatActivity() {
             text = formatTotal()
         }
 
+        val historyButton = Button(this).apply {
+            text = "History"
+            setTextColor(Color.WHITE)
+            isAllCaps = false
+            stateListAnimator = null
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(8).toFloat()
+                setColor(Color.parseColor("#555555"))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, dp(24), 0, 0) }
+            setPadding(dp(24), dp(12), dp(24), dp(12))
+            setOnClickListener {
+                startActivity(Intent(this@MainActivity, HistoryActivity::class.java))
+            }
+        }
+
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundColor(Color.BLACK)
             addView(buildButtonRow { totalLabel.text = formatTotal() })
             addView(totalLabel)
+            addView(historyButton)
         }
     }
 
