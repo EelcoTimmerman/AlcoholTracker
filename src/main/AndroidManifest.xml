@@ -17,6 +17,7 @@
         </activity>
 
         <activity android:name=".HistoryActivity" />
+        <activity android:name=".YearStatsActivity" />
         <activity
             android:name=".DayActivity"
             android:theme="@style/Theme.AppCompat.NoActionBar" />

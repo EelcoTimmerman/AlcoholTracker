@@ -42,7 +42,11 @@ class HistoryActivity : AppCompatActivity() {
 
         val fmt = DateTimeFormatter.ofPattern("d MMM")
         val today = LocalDate.now()
-        val firstMonday = today.withDayOfYear(1).with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY))
+        val thisYearFirstMonday = today.withDayOfYear(1).with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY))
+        // If we haven't reached this year's first Monday yet, start from last year's first Monday
+        val firstMonday = if (today.isBefore(thisYearFirstMonday))
+            today.minusYears(1).withDayOfYear(1).with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY))
+        else thisYearFirstMonday
 
         val weeks = mutableListOf<LocalDate>()
         var weekStart = firstMonday
@@ -83,6 +87,27 @@ class HistoryActivity : AppCompatActivity() {
 
         container.addView(statLabel("Avg units/week (no binge): %.2f".format(avgUnitsPerWeek)))
         container.addView(statLabel("Avg binge days/week: %.2f".format(avgBingePerWeek)))
+
+        val pastYearsButton = android.widget.Button(this).apply {
+            text = "Past Years"
+            setTextColor(Color.WHITE)
+            isAllCaps = false
+            stateListAnimator = null
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(8).toFloat()
+                setColor(Color.parseColor("#555555"))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, dp(12), 0, 0) }
+            setPadding(dp(24), dp(10), dp(24), dp(10))
+            setOnClickListener {
+                startActivity(Intent(this@HistoryActivity, YearStatsActivity::class.java))
+            }
+        }
+        container.addView(pastYearsButton)
 
         val statDivider = android.view.View(this).apply {
             setBackgroundColor(Color.parseColor("#333333"))
