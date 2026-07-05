@@ -51,6 +51,47 @@ class HistoryActivity : AppCompatActivity() {
             weekStart = weekStart.plusWeeks(1)
         }
 
+        // Compute stats over all past days up to today
+        var totalNonBingeUnits = 0f
+        var totalBingeDays = 0
+        var totalDays = 0
+        var monday = firstMonday
+        while (!monday.isAfter(today)) {
+            for (offset in 0..6) {
+                val day = monday.plusDays(offset.toLong())
+                if (day.isAfter(today)) break
+                totalDays++
+                val units = prefs.getFloat("total_$day", 0f) / 0.33f
+                if (units >= 7f) totalBingeDays++
+                else totalNonBingeUnits += units
+            }
+            monday = monday.plusWeeks(1)
+        }
+        val totalWeeks = totalDays / 7f
+        val avgUnitsPerWeek = if (totalWeeks > 0) totalNonBingeUnits / totalWeeks else 0f
+        val avgBingePerWeek = if (totalWeeks > 0) totalBingeDays / totalWeeks else 0f
+
+        fun statLabel(text: String) = TextView(this).apply {
+            this.text = text
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, 0, 0, dp(6)) }
+        }
+
+        container.addView(statLabel("Avg units/week (no binge): %.2f".format(avgUnitsPerWeek)))
+        container.addView(statLabel("Avg binge days/week: %.2f".format(avgBingePerWeek)))
+
+        val statDivider = android.view.View(this).apply {
+            setBackgroundColor(Color.parseColor("#333333"))
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply {
+                setMargins(0, dp(8), 0, dp(16))
+            }
+        }
+        container.addView(statDivider)
+
         val dayNames = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
         // Header row with day names
@@ -105,6 +146,7 @@ class HistoryActivity : AppCompatActivity() {
                 val units = total / 0.33f
                 val color = when {
                     day.isAfter(today) -> Color.parseColor("#333333")
+                    units >= 7f -> Color.parseColor("#9C27B0")
                     units > 1f -> Color.YELLOW
                     else -> Color.parseColor("#555555")
                 }

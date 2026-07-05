@@ -26,6 +26,7 @@ class DayActivity : AppCompatActivity() {
     private lateinit var totalLabel: TextView
     private var pendingTotal = 0f
     private var pendingLastEdit = 0L
+    private var isToday = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,7 +36,7 @@ class DayActivity : AppCompatActivity() {
         pendingLastEdit = prefs.getLong("last_edit_$date", 0L)
 
         val trackingToday = if (LocalTime.now().hour < 9) LocalDate.now().minusDays(1) else LocalDate.now()
-        val isToday = date == trackingToday
+        isToday = date == trackingToday
 
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         window.setGravity(Gravity.CENTER)
@@ -195,11 +196,15 @@ class DayActivity : AppCompatActivity() {
 
     private fun refreshLabel() {
         val units = pendingTotal / 0.33f
-        val timeStr = if (pendingLastEdit == 0L) "no drinks yet" else {
-            val fmt = DateTimeFormatter.ofPattern("HH:mm")
-            fmt.format(Instant.ofEpochMilli(pendingLastEdit).atZone(ZoneId.systemDefault()).toLocalTime())
+        totalLabel.text = if (isToday) {
+            val timeStr = if (pendingLastEdit == 0L) "no drinks yet" else {
+                val fmt = DateTimeFormatter.ofPattern("HH:mm")
+                fmt.format(Instant.ofEpochMilli(pendingLastEdit).atZone(ZoneId.systemDefault()).toLocalTime())
+            }
+            "%.2f units · %s".format(units, timeStr)
+        } else {
+            "%.2f units".format(units)
         }
-        totalLabel.text = "%.2f units · %s".format(units, timeStr)
     }
 
     private fun dp(value: Int) =

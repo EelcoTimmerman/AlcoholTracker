@@ -91,6 +91,17 @@ class MainActivity : AppCompatActivity() {
     // ── Unlocked layout ───────────────────────────────────────────────────────
 
     private fun buildUnlockedLayout(): View {
+        val titleLabel = TextView(this).apply {
+            text = "Drinks Today"
+            textSize = 20f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, 0, 0, dp(16)) }
+        }
+
         val totalLabel = TextView(this).apply {
             textSize = 28f
             setTextColor(Color.WHITE)
@@ -141,6 +152,7 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundColor(Color.BLACK)
+            addView(titleLabel)
             addView(buildButtonRow { totalLabel.text = formatLabel() })
             addView(buildBingeButton { totalLabel.text = formatLabel() })
             addView(totalLabel)
