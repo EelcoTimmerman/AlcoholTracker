@@ -22,7 +22,15 @@ class HistoryActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        buildLayout()
+    }
 
+    override fun onResume() {
+        super.onResume()
+        buildLayout()
+    }
+
+    private fun buildLayout() {
         val scroll = ScrollView(this).apply {
             setBackgroundColor(Color.BLACK)
         }
