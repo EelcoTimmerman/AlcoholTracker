@@ -16,12 +16,21 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 class MainActivity : AppCompatActivity() {
 
     private val prefs by lazy { getSharedPreferences("alcohol", Context.MODE_PRIVATE) }
-    private val todayKey get() = "total_${LocalDate.now()}"
+
+    private fun trackingDay(): LocalDate =
+        if (LocalTime.now().hour < 9) LocalDate.now().minusDays(1) else LocalDate.now()
+
+    private val dayKey get() = "total_${trackingDay()}"
+    private val lastEditKey get() = "last_edit_${trackingDay()}"
 
     private val lockReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -56,14 +65,14 @@ class MainActivity : AppCompatActivity() {
         return km.isKeyguardLocked
     }
 
-    // ── Locked layout: buttons only ──────────────────────────────────────────
+    // ── Locked layout ─────────────────────────────────────────────────────────
 
     private fun buildLockedLayout(): View {
         val unitsLabel = TextView(this).apply {
             textSize = 22f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
-            text = formatTotal()
+            text = formatLabel()
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -75,11 +84,11 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             setBackgroundColor(Color.BLACK)
             addView(unitsLabel)
-            addView(buildButtonRow { unitsLabel.text = formatTotal() })
+            addView(buildButtonRow { unitsLabel.text = formatLabel() })
         }
     }
 
-    // ── Unlocked layout: buttons + totals (extend here later) ────────────────
+    // ── Unlocked layout ───────────────────────────────────────────────────────
 
     private fun buildUnlockedLayout(): View {
         val totalLabel = TextView(this).apply {
@@ -90,10 +99,10 @@ class MainActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { setMargins(0, dp(32), 0, 0) }
-            text = formatTotal()
+            text = formatLabel()
         }
 
-        val buttonRow = LinearLayout(this).apply {
+        val actionRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(
@@ -120,21 +129,21 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { onClick() }
         }
 
-        buttonRow.addView(makeTextButton("History", "#555555") {
+        actionRow.addView(makeTextButton("History", "#555555") {
             startActivity(Intent(this@MainActivity, HistoryActivity::class.java))
         })
-        buttonRow.addView(makeTextButton("Reset", "#B00020") {
-            prefs.edit().putFloat(todayKey, 0f).apply()
-            totalLabel.text = formatTotal()
+        actionRow.addView(makeTextButton("Reset", "#B00020") {
+            prefs.edit().putFloat(dayKey, 0f).remove(lastEditKey).apply()
+            totalLabel.text = formatLabel()
         })
 
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundColor(Color.BLACK)
-            addView(buildButtonRow { totalLabel.text = formatTotal() })
+            addView(buildButtonRow { totalLabel.text = formatLabel() })
             addView(totalLabel)
-            addView(buttonRow)
+            addView(actionRow)
         }
     }
 
@@ -167,7 +176,10 @@ class MainActivity : AppCompatActivity() {
                     setMargins(dp(8), 0, dp(8), 0)
                 }
                 setOnClickListener {
-                    prefs.edit().putFloat(todayKey, getTotal() + amount).apply()
+                    prefs.edit()
+                        .putFloat(dayKey, getTotal() + amount)
+                        .putLong(lastEditKey, System.currentTimeMillis())
+                        .apply()
                     onDrinkAdded?.invoke()
                 }
             }
@@ -179,11 +191,16 @@ class MainActivity : AppCompatActivity() {
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    private fun getTotal() = prefs.getFloat(todayKey, 0f)
+    private fun getTotal() = prefs.getFloat(dayKey, 0f)
 
-    private fun formatTotal(): String {
+    private fun formatLabel(): String {
         val units = getTotal() / 0.33f
-        return "Today: %.2f units (0.33 standard)".format(units)
+        val lastEdit = prefs.getLong(lastEditKey, 0L)
+        val timeStr = if (lastEdit == 0L) "no drinks yet" else {
+            val fmt = DateTimeFormatter.ofPattern("HH:mm")
+            fmt.format(Instant.ofEpochMilli(lastEdit).atZone(ZoneId.systemDefault()).toLocalTime())
+        }
+        return "%.2f units · %s".format(units, timeStr)
     }
 
     private fun dp(value: Int) =

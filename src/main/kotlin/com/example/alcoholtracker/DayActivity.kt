@@ -13,7 +13,10 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 class DayActivity : AppCompatActivity() {
@@ -22,13 +25,17 @@ class DayActivity : AppCompatActivity() {
     private lateinit var date: LocalDate
     private lateinit var totalLabel: TextView
     private var pendingTotal = 0f
+    private var pendingLastEdit = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         date = LocalDate.parse(intent.getStringExtra(EXTRA_DATE)!!)
         pendingTotal = prefs.getFloat("total_$date", 0f)
-        val isToday = date == LocalDate.now()
+        pendingLastEdit = prefs.getLong("last_edit_$date", 0L)
+
+        val trackingToday = if (LocalTime.now().hour < 9) LocalDate.now().minusDays(1) else LocalDate.now()
+        val isToday = date == trackingToday
 
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         window.setGravity(Gravity.CENTER)
@@ -98,19 +105,22 @@ class DayActivity : AppCompatActivity() {
 
         if (!isToday) {
             actionRow.addView(makeButton("Save", "#4CAF50") {
-                prefs.edit().putFloat("total_$date", pendingTotal).apply()
+                prefs.edit()
+                    .putFloat("total_$date", pendingTotal)
+                    .putLong("last_edit_$date", pendingLastEdit)
+                    .apply()
                 finish()
             })
         }
 
         actionRow.addView(makeButton("Reset", "#B00020") {
             pendingTotal = 0f
+            pendingLastEdit = 0L
             refreshLabel()
-            if (isToday) prefs.edit().putFloat("total_$date", 0f).apply()
+            if (isToday) prefs.edit().putFloat("total_$date", 0f).remove("last_edit_$date").apply()
         })
 
         root.addView(actionRow)
-
         setContentView(root)
     }
 
@@ -142,7 +152,11 @@ class DayActivity : AppCompatActivity() {
                 }
                 setOnClickListener {
                     pendingTotal += amount
-                    if (autoSave) prefs.edit().putFloat("total_$date", pendingTotal).apply()
+                    pendingLastEdit = System.currentTimeMillis()
+                    if (autoSave) prefs.edit()
+                        .putFloat("total_$date", pendingTotal)
+                        .putLong("last_edit_$date", pendingLastEdit)
+                        .apply()
                     refreshLabel()
                 }
             }
@@ -153,7 +167,12 @@ class DayActivity : AppCompatActivity() {
     }
 
     private fun refreshLabel() {
-        totalLabel.text = "%.2f units".format(pendingTotal / 0.33f)
+        val units = pendingTotal / 0.33f
+        val timeStr = if (pendingLastEdit == 0L) "no drinks yet" else {
+            val fmt = DateTimeFormatter.ofPattern("HH:mm")
+            fmt.format(Instant.ofEpochMilli(pendingLastEdit).atZone(ZoneId.systemDefault()).toLocalTime())
+        }
+        totalLabel.text = "%.2f units · %s".format(units, timeStr)
     }
 
     private fun dp(value: Int) =
